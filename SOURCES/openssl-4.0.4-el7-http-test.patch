@@ -1,0 +1,13 @@
+EL7 glibc defines strncmp as a macro. Pass the length explicitly so the
+preprocessor sees three arguments before expanding other macros.
+
+--- a/test/http_test.c
++++ b/test/http_test.c
+@@ -787,6 +787,6 @@
+     sent_len = BIO_get_mem_data(wbio, &sent);
+     for (i = 0; sent_len > 0 && i + strlen(KEEP_ALIVE_HDR) <= (size_t)sent_len; i++)
+-        if (strncmp(sent + i, RESP(KEEP_ALIVE_HDR)) == 0)
++        if (strncmp(sent + i, KEEP_ALIVE_HDR, sizeof(KEEP_ALIVE_HDR) - 1) == 0)
+             found_ka = 1;
+     if (!TEST_int_eq(found_ka, fixture->keep_alive != 0))
+         return 0;

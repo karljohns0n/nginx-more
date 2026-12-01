@@ -106,6 +106,7 @@ Source110:                          https://github.com/google/brotli/archive/v%{
 
 Patch0:                             nginx-version.patch
 Patch1:                             ngx_dynamic-tls-records-1.29.2.patch
+Patch2:                             openssl-4.0.4-el7-http-test.patch
 
 
 BuildRequires:                      libxslt-devel
@@ -199,6 +200,11 @@ memory usage.
 %define source_prepare() (mkdir -p %2 && tar -zxvf %1 --strip-components=1 --no-same-owner -C %2)
 
 %source_prepare %{SOURCE100} modules/%{module_dir_openssl}
+%if 0%{?rhel} == 7
+pushd modules/%{module_dir_openssl}
+%patch2 -p1
+popd
+%endif
 
 %if %{with pagespeed}
     %source_prepare %{SOURCE101} modules/%{module_dir_pagespeed}
@@ -496,6 +502,7 @@ fi
 %changelog
 * Tue Dec 1 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-2
 - Bump OpenSSL to 4.0.4 for upstream security fixes
+- Fix the OpenSSL HTTP test build on EL7
 
 * Mon Nov 23 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-1
 - Upgrade nginx to 1.30.8 for CVE-2026-132779
