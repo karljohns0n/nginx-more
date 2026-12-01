@@ -9,7 +9,7 @@
 %global nginx_webroot               %{nginx_datadir}/html
 %global gcc_version                 8
 %global pcre_version                pcre2
-%global openssl_version             4.0.3
+%global openssl_version             4.0.4
 %global module_ps_version           1.13.35.2
 %global module_ps_commit            13bee9d
 %global module_psol                 %{module_ps_version}-x64
@@ -44,7 +44,7 @@
 
 Name:                               nginx-more
 Version:                            1.30.8
-Release:                            1%{?dist}
+Release:                            2%{?dist}
 
 Summary:                            A high performance web server and reverse proxy server
 License:                            BSD-2-Clause
@@ -494,6 +494,9 @@ fi
 %endif
 
 %changelog
+* Tue Dec 1 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-2
+- Bump OpenSSL to 4.0.4 for upstream security fixes
+
 * Mon Nov 23 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-1
 - Upgrade nginx to 1.30.8 for CVE-2026-132779
 - Bump module Headers More to 0.42
