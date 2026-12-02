@@ -14,7 +14,7 @@
 %global module_ps_commit            13bee9d
 %global module_psol                 %{module_ps_version}-x64
 %global module_headers_more         0.42
-%global module_cache_purge          2.5.6
+%global module_cache_purge          3.0.4
 %global module_vts                  0.2.7
 %global module_brotli               1.0.0rc-10-g53e0fb5
 %global module_brotli_commit        53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1
@@ -503,6 +503,7 @@ fi
 * Tue Dec 1 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-2
 - Bump OpenSSL to 4.0.4 for upstream security fixes
 - Fix the OpenSSL HTTP test build on EL7
+- Bump Cache Purge to 3.0.4 for the cache traversal security fix
 
 * Mon Nov 23 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-1
 - Upgrade nginx to 1.30.8 for CVE-2026-132779
