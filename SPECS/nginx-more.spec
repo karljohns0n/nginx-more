@@ -9,12 +9,12 @@
 %global nginx_webroot               %{nginx_datadir}/html
 %global gcc_version                 8
 %global pcre_version                pcre2
-%global openssl_version             4.0.3
+%global openssl_version             4.0.4
 %global module_ps_version           1.13.35.2
 %global module_ps_commit            13bee9d
 %global module_psol                 %{module_ps_version}-x64
 %global module_headers_more         0.42
-%global module_cache_purge          2.5.6
+%global module_cache_purge          3.0.4
 %global module_vts                  0.2.7
 %global module_brotli               1.0.0rc-10-g53e0fb5
 %global module_brotli_commit        53e0fb55f250f48fe80c0ddbf6c0f7103cdbaae1
@@ -44,7 +44,7 @@
 
 Name:                               nginx-more
 Version:                            1.30.8
-Release:                            1%{?dist}
+Release:                            2%{?dist}
 
 Summary:                            A high performance web server and reverse proxy server
 License:                            BSD-2-Clause
@@ -106,6 +106,7 @@ Source110:                          https://github.com/google/brotli/archive/v%{
 
 Patch0:                             nginx-version.patch
 Patch1:                             ngx_dynamic-tls-records-1.29.2.patch
+Patch2:                             openssl-4.0.4-el7-http-test.patch
 
 
 BuildRequires:                      libxslt-devel
@@ -199,6 +200,11 @@ memory usage.
 %define source_prepare() (mkdir -p %2 && tar -zxvf %1 --strip-components=1 --no-same-owner -C %2)
 
 %source_prepare %{SOURCE100} modules/%{module_dir_openssl}
+%if 0%{?rhel} == 7
+pushd modules/%{module_dir_openssl}
+%patch2 -p1
+popd
+%endif
 
 %if %{with pagespeed}
     %source_prepare %{SOURCE101} modules/%{module_dir_pagespeed}
@@ -494,6 +500,11 @@ fi
 %endif
 
 %changelog
+* Tue Dec 1 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-2
+- Bump OpenSSL to 4.0.4 for upstream security fixes
+- Fix the OpenSSL HTTP test build on EL7
+- Bump Cache Purge to 3.0.4 for the cache traversal security fix
+
 * Mon Nov 23 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-1
 - Upgrade nginx to 1.30.8 for CVE-2026-132779
 - Bump module Headers More to 0.42
