@@ -43,8 +43,8 @@
 %bcond_with                         pagespeed
 
 Name:                               nginx-more
-Version:                            1.30.8
-Release:                            2%{?dist}
+Version:                            1.30.9
+Release:                            1%{?dist}
 
 Summary:                            A high performance web server and reverse proxy server
 License:                            BSD-2-Clause
@@ -105,7 +105,7 @@ Source109:                          https://github.com/owasp-modsecurity/ModSecu
 Source110:                          https://github.com/google/brotli/archive/v%{module_brotli_deps}/ngx_brotli_deps-%{module_brotli_deps}.tar.gz
 
 Patch0:                             nginx-version.patch
-Patch1:                             ngx_dynamic-tls-records-1.29.2.patch
+Patch1:                             ngx_dynamic-tls-records-1.30.9.patch
 Patch2:                             openssl-4.0.4-el7-http-test.patch
 
 
@@ -500,6 +500,9 @@ fi
 %endif
 
 %changelog
+* Thu Dec 10 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.9-1
+- Upgrade nginx to 1.30.9 for upstream security fixes
+
 * Tue Dec 1 2026 Karl Johnson <karljohnson.it@gmail.com> 1.30.8-2
 - Bump OpenSSL to 4.0.4 for upstream security fixes
 - Fix the OpenSSL HTTP test build on EL7
