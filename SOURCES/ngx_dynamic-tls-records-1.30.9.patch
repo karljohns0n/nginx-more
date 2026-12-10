@@ -26,10 +26,10 @@ Upstream source:
 https://github.com/cloudflare/sslconfig/blob/master/patches/nginx__dynamic_tls_records.patch
 
 diff --git a/src/event/ngx_event_openssl.c b/src/event/ngx_event_openssl.c
-index 2b1d107df..88ae40ecc 100644
+index 97bbdb3..35f4cc3 100644
 --- a/src/event/ngx_event_openssl.c
 +++ b/src/event/ngx_event_openssl.c
-@@ -1594,6 +1594,7 @@ ngx_ssl_create_connection(ngx_ssl_t *ssl, ngx_connection_t *c, ngx_uint_t flags)
+@@ -2115,6 +2115,7 @@ ngx_ssl_create_connection(ngx_ssl_t *ssl, ngx_connection_t *c, ngx_uint_t flags)
  
      sc->buffer = ((flags & NGX_SSL_BUFFER) != 0);
      sc->buffer_size = ssl->buffer_size;
@@ -37,7 +37,7 @@ index 2b1d107df..88ae40ecc 100644
  
      sc->session_ctx = ssl->ctx;
  
-@@ -2565,6 +2566,41 @@ ngx_ssl_send_chain(ngx_connection_t *c, ngx_chain_t *in, off_t limit)
+@@ -3092,6 +3093,41 @@ ngx_ssl_send_chain(ngx_connection_t *c, ngx_chain_t *in, off_t limit)
  
      for ( ;; ) {
  
@@ -79,7 +79,7 @@ index 2b1d107df..88ae40ecc 100644
          while (in && buf->last < buf->end && send < limit) {
              if (in->buf->last_buf || in->buf->flush) {
                  flush = 1;
-@@ -2704,6 +2740,9 @@ ngx_ssl_write(ngx_connection_t *c, u_char *data, size_t size)
+@@ -3231,6 +3267,9 @@ ngx_ssl_write(ngx_connection_t *c, u_char *data, size_t size)
  
      if (n > 0) {
  
@@ -88,12 +88,12 @@ index 2b1d107df..88ae40ecc 100644
 +
          if (c->ssl->saved_read_handler) {
  
-             c->read->handler = c->ssl->saved_read_handler;
+             if (c->read->handler == ngx_ssl_read_handler) {
 diff --git a/src/event/ngx_event_openssl.h b/src/event/ngx_event_openssl.h
-index 6d171229c..246413fbb 100644
+index 79ae395..b14c7d1 100644
 --- a/src/event/ngx_event_openssl.h
 +++ b/src/event/ngx_event_openssl.h
-@@ -86,10 +86,19 @@
+@@ -101,10 +101,19 @@
  typedef struct ngx_ssl_ocsp_s   ngx_ssl_ocsp_t;
  
  
@@ -113,7 +113,7 @@ index 6d171229c..246413fbb 100644
  
      ngx_array_t                 certs;
  
-@@ -133,6 +142,10 @@ struct ngx_ssl_connection_s {
+@@ -149,6 +158,10 @@ struct ngx_ssl_connection_s {
      unsigned                    early_preread:1;
      unsigned                    write_blocked:1;
      unsigned                    sni_accepted:1;
@@ -124,7 +124,7 @@ index 6d171229c..246413fbb 100644
  };
  
  
-@@ -142,7 +155,7 @@ struct ngx_ssl_connection_s {
+@@ -158,7 +171,7 @@ struct ngx_ssl_connection_s {
  #define NGX_SSL_DFLT_BUILTIN_SCACHE  -5
  
  
@@ -134,10 +134,10 @@ index 6d171229c..246413fbb 100644
  typedef struct ngx_ssl_sess_id_s  ngx_ssl_sess_id_t;
  
 diff --git a/src/http/modules/ngx_http_ssl_module.c b/src/http/modules/ngx_http_ssl_module.c
-index abc8d49ab..3a614ab9c 100644
+index 871586f..f94d455 100644
 --- a/src/http/modules/ngx_http_ssl_module.c
 +++ b/src/http/modules/ngx_http_ssl_module.c
-@@ -290,6 +290,41 @@ static ngx_command_t  ngx_http_ssl_commands[] = {
+@@ -313,6 +313,41 @@ static ngx_command_t  ngx_http_ssl_commands[] = {
        offsetof(ngx_http_ssl_srv_conf_t, reject_handshake),
        NULL },
  
@@ -179,7 +179,7 @@ index abc8d49ab..3a614ab9c 100644
        ngx_null_command
  };
  
-@@ -629,6 +664,11 @@ ngx_http_ssl_create_srv_conf(ngx_conf_t *cf)
+@@ -668,6 +703,11 @@ ngx_http_ssl_create_srv_conf(ngx_conf_t *cf)
      sscf->ocsp_cache_zone = NGX_CONF_UNSET_PTR;
      sscf->stapling = NGX_CONF_UNSET;
      sscf->stapling_verify = NGX_CONF_UNSET;
@@ -191,7 +191,7 @@ index abc8d49ab..3a614ab9c 100644
  
      return sscf;
  }
-@@ -694,6 +734,20 @@ ngx_http_ssl_merge_srv_conf(ngx_conf_t *cf, void *parent, void *child)
+@@ -739,6 +779,20 @@ ngx_http_ssl_merge_srv_conf(ngx_conf_t *cf, void *parent, void *child)
      ngx_conf_merge_str_value(conf->stapling_responder,
                           prev->stapling_responder, "");
  
@@ -212,7 +212,7 @@ index abc8d49ab..3a614ab9c 100644
      conf->ssl.log = cf->log;
  
      if (conf->certificates) {
-@@ -709,6 +763,28 @@ ngx_http_ssl_merge_srv_conf(ngx_conf_t *cf, void *parent, void *child)
+@@ -754,6 +808,28 @@ ngx_http_ssl_merge_srv_conf(ngx_conf_t *cf, void *parent, void *child)
              return NGX_CONF_ERROR;
          }
  
@@ -242,10 +242,10 @@ index abc8d49ab..3a614ab9c 100644
          return NGX_CONF_OK;
      }
 diff --git a/src/http/modules/ngx_http_ssl_module.h b/src/http/modules/ngx_http_ssl_module.h
-index c69c8ffd2..1d7e63e2b 100644
+index a078d44..44bfa39 100644
 --- a/src/http/modules/ngx_http_ssl_module.h
 +++ b/src/http/modules/ngx_http_ssl_module.h
-@@ -62,6 +62,12 @@ typedef struct {
+@@ -66,6 +66,12 @@ typedef struct {
      ngx_flag_t                      stapling_verify;
      ngx_str_t                       stapling_file;
      ngx_str_t                       stapling_responder;
